@@ -1,0 +1,6 @@
+{
+  "name": "WerbeDeutsch B1",
+  "description": "Офлайн-тренажёр немецкой профессиональной лексики по наружной рекламе (Werbetechnik, уровень B1) со словарём, схематичными иллюстрациями, озвучкой и тремя режимами тренировок.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

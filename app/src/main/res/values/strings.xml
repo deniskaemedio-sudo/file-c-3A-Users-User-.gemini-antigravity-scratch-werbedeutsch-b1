@@ -1,0 +1,132 @@
+<resources>
+    <string name="app_name">WerbeDeutsch B1</string>
+    <string name="app_subtitle">Werbetechnik · Наружная реклама</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_dashboard">Главная</string>
+    <string name="nav_dictionary">Словарь</string>
+    <string name="nav_training">Тренировка</string>
+    <string name="nav_add">Добавить</string>
+
+    <!-- Categories -->
+    <string name="cat_tools">Инструменты и расходники</string>
+    <string name="cat_materials">Материалы и плёнки</string>
+    <string name="cat_equipment">Оборудование</string>
+    <string name="cat_products">Продукция и конструкции</string>
+    <string name="cat_electrical">Электрика и крепёж</string>
+    <string name="cat_processes">Процессы и монтаж</string>
+    <string name="cat_all">Все</string>
+
+    <!-- Word Types -->
+    <string name="type_der">der</string>
+    <string name="type_die">die</string>
+    <string name="type_das">das</string>
+    <string name="type_verb">глагол</string>
+    <string name="type_verb_full">Глагол / выр.</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_review_today">Повторить сегодня (%1$d %2$s)</string>
+    <string name="dashboard_all_done_title">Все на сегодня повторено</string>
+    <string name="dashboard_all_done_action">Тренировать все карточки</string>
+    <string name="dashboard_overall_progress">Общий прогресс</string>
+    <string name="dashboard_learned_summary">Выучено %1$d из %2$d терминов</string>
+    <string name="dashboard_sprint_record">Рекорд спринта</string>
+    <string name="dashboard_categories_title">Категории Werbetechnik</string>
+
+    <!-- Dictionary -->
+    <string name="dict_search_hint">Поиск по-немецки или по-русски…</string>
+    <string name="dict_empty_title">Ничего не найдено</string>
+    <string name="dict_empty_subtitle">Попробуйте изменить запрос или выбрать другую категорию</string>
+    <string name="dict_speak_cd">Озвучить немецкий термин</string>
+    <string name="dict_clear_search_cd">Очистить поиск</string>
+
+    <!-- Detail -->
+    <string name="detail_back_cd">Назад</string>
+    <string name="detail_replace_photo">Заменить фото</string>
+    <string name="detail_photo_gallery">Выбрать из галереи</string>
+    <string name="detail_photo_camera">Снять на камеру</string>
+    <string name="detail_photo_reset">Вернуть схему</string>
+    <string name="detail_listen_normal">Произношение (de-DE)</string>
+    <string name="detail_listen_slow">Медленно</string>
+    <string name="detail_example_title">Рабочий пример (B1)</string>
+    <string name="detail_speak_example_cd">Озвучить пример предложения</string>
+    <string name="detail_srs_title">Статус изучения</string>
+    <string name="detail_delete_card">Удалить карточку</string>
+    <string name="detail_delete_confirm_title">Удалить карточку?</string>
+    <string name="detail_delete_confirm_body">Пользовательская карточка и её прогресс будут удалены с устройства.</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+
+    <!-- Training -->
+    <string name="training_title">Режимы тренировки</string>
+    <string name="training_subtitle">Отрабатывайте термины, артикли и зрительную память</string>
+    <string name="training_mode_flashcards">Флеш-карточки</string>
+    <string name="training_mode_flashcards_desc">Интервальное повторение с переворотом карточки, озвучкой и примером B1</string>
+    <string name="training_mode_sprint">Артикль-спринт</string>
+    <string name="training_mode_sprint_desc">Быстрый выбор der / die / das по картинке со счётчиком серии</string>
+    <string name="training_mode_quiz">Тест по картинке и переводу</string>
+    <string name="training_mode_quiz_desc">Выберите верный немецкий термин из 4 вариантов</string>
+
+    <!-- Flashcards -->
+    <string name="flash_tap_to_flip">Нажмите на карточку, чтобы перевернуть</string>
+    <string name="flash_front_ru">Сначала русский</string>
+    <string name="flash_front_de">Сначала немецкий</string>
+    <string name="flash_dont_know">Не знаю</string>
+    <string name="flash_dont_know_sub">Сегодня</string>
+    <string name="flash_hard">С трудом</string>
+    <string name="flash_hard_sub">2 дня</string>
+    <string name="flash_know">Знаю</string>
+    <string name="flash_know_sub_7">7 дней</string>
+    <string name="flash_know_sub_30">30 дней</string>
+    <string name="flash_session_done">Сессия завершена!</string>
+    <string name="flash_session_again">Повторить ещё</string>
+    <string name="flash_back_to_modes">К выбору режима</string>
+
+    <!-- Article Sprint -->
+    <string name="sprint_streak">Серия: %1$d</string>
+    <string name="sprint_best">Рекорд: %1$d</string>
+    <string name="sprint_question_hint">Выберите правильный артикль</string>
+    <string name="sprint_next">Дальше</string>
+
+    <!-- Picture Quiz -->
+    <string name="quiz_progress">Вопрос %1$d из %2$d</string>
+    <string name="quiz_prompt">Выберите немецкий термин</string>
+    <string name="quiz_score">Верно: %1$d из %2$d</string>
+    <string name="quiz_restart">Пройти снова</string>
+
+    <!-- Add Card -->
+    <string name="add_title">Новая карточка</string>
+    <string name="add_subtitle">Добавьте термин из вашей практики на производстве</string>
+    <string name="add_photo_title">Фотография (необязательно)</string>
+    <string name="add_photo_hint">Без фото будет использована схематичная иконка категории</string>
+    <string name="add_word_type">Род / тип слова</string>
+    <string name="add_german_label">Немецкое слово *</string>
+    <string name="add_german_placeholder">напр. Folienschneider (без артикля)</string>
+    <string name="add_german_verb_placeholder">напр. verkleben</string>
+    <string name="add_grammar_label">Множественное число / Perfekt</string>
+    <string name="add_grammar_placeholder">напр. Pl: - или hat verklebt</string>
+    <string name="add_russian_label">Русский перевод *</string>
+    <string name="add_russian_placeholder">напр. нож для резки плёнки</string>
+    <string name="add_category_label">Категория</string>
+    <string name="add_example_de_label">Пример предложения (B1, нем.)</string>
+    <string name="add_example_de_placeholder">напр. Schneide die Folie gerade ab.</string>
+    <string name="add_example_ru_label">Перевод примера (рус.)</string>
+    <string name="add_example_ru_placeholder">напр. Отрежь плёнку ровно.</string>
+    <string name="add_save_button">Сохранить карточку</string>
+    <string name="add_saved_snackbar">Карточка «%1$s» добавлена в словарь</string>
+    <string name="add_error_german">Введите немецкое слово</string>
+    <string name="add_error_russian">Введите русский перевод</string>
+
+    <!-- Permissions / TTS -->
+    <string name="camera_permission_denied">Для съёмки фото нужен доступ к камере. Вы можете выбрать фото из галереи.</string>
+    <string name="tts_unavailable">Немецкая озвучка недоступна на этом устройстве</string>
+
+    <!-- Web Photo Search -->
+    <string name="photo_pick_from_web">Подобрать фото из сети</string>
+    <string name="web_picker_title">Фото из Wikimedia Commons</string>
+    <string name="web_picker_search_hint">Запрос (нем. или англ., напр. vinyl squeegee)</string>
+    <string name="web_picker_search_button">Найти</string>
+    <string name="web_picker_empty">Ничего не найдено. Попробуйте уточнить запрос или написать по-английски.</string>
+    <string name="web_picker_offline">Нет подключения к интернету или сервер недоступен.</string>
+    <string name="web_picker_saved_snackbar">Фото из сети сохранено для карточки</string>
+</resources>

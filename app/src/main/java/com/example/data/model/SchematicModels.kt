@@ -1,0 +1,460 @@
+package com.example.data.model
+
+import androidx.annotation.DrawableRes
+import com.example.R
+
+data class SchematicHotspot(
+    val id: String,
+    val layerNumber: Int,
+    val xPercent: Float,
+    val yPercent: Float,
+    val germanWord: String,
+    val wordType: WordType,
+    val grammarForm: String,
+    val russianTranslation: String,
+    val workshopTerm: String = "",
+    val breakdown: String = "",
+    val exampleDe: String = "",
+    val exampleRu: String = "",
+    val processStage: ProcessStage = ProcessStage.STAGE_4,
+    val termTag: TermTag = TermTag.PRODUCT
+) {
+    val fullGermanDisplay: String
+        get() = if (wordType.hasArticle) "${wordType.article} $germanWord" else germanWord
+}
+
+data class SchematicData(
+    val id: String,
+    val titleRu: String,
+    val titleDe: String,
+    val shortChipRu: String,
+    val subtitleRu: String,
+    @DrawableRes val drawableRes: Int,
+    val stage: ProcessStage,
+    val hotspots: List<SchematicHotspot>
+)
+
+object WerbeSchematicsCatalog {
+
+    val allSchematics: List<SchematicData> = listOf(
+        // 1. Световой короб (der Leuchtkasten)
+        SchematicData(
+            id = "leuchtkasten",
+            titleRu = "Световой короб",
+            titleDe = "der Leuchtkasten",
+            shortChipRu = "Короб",
+            subtitleRu = "6 слоёв: от алюминиевой задней стенки до виниловой графики",
+            drawableRes = R.drawable.img_schematic_leuchtkasten_1796722099485,
+            stage = ProcessStage.STAGE_4,
+            hotspots = listOf(
+                SchematicHotspot(
+                    id = "lk_rueckwand",
+                    layerNumber = 1,
+                    xPercent = 0.27f,
+                    yPercent = 0.28f,
+                    germanWord = "Rückwand",
+                    wordType = WordType.DIE,
+                    grammarForm = "Pl: -wände",
+                    russianTranslation = "Задняя стенка (основание короба)",
+                    workshopTerm = "Alu-Rückwand",
+                    breakdown = "Rück + die Wand",
+                    exampleDe = "Wir schrauben die LED-Module direkt auf die Aluminium-Rückwand.",
+                    exampleRu = "Мы прикручиваем LED-модули прямо к алюминиевой задней стенке.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "lk_netzteil",
+                    layerNumber = 2,
+                    xPercent = 0.36f,
+                    yPercent = 0.38f,
+                    germanWord = "Netzteil",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Блок питания (драйвер 12V/24V)",
+                    workshopTerm = "Trafo / MeanWell IP67",
+                    breakdown = "Netz + das Teil",
+                    exampleDe = "Für den Außenbereich verbauen wir ein wasserdichtes Netzteil mit IP67.",
+                    exampleRu = "Для улицы мы устанавливаем влагозащищённый блок питания IP67.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "lk_led_modul",
+                    layerNumber = 3,
+                    xPercent = 0.46f,
+                    yPercent = 0.44f,
+                    germanWord = "LED-Modul",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Светодиодный модуль",
+                    workshopTerm = "LED-Kette",
+                    breakdown = "LED + das Modul",
+                    exampleDe = "Die LED-Module sorgen für eine gleichmäßige Ausleuchtung ohne Schatten.",
+                    exampleRu = "LED-модули обеспечивают равномерную засветку без теней.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "lk_aluprofil",
+                    layerNumber = 4,
+                    xPercent = 0.57f,
+                    yPercent = 0.41f,
+                    germanWord = "Aluprofil",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Алюминиевый профиль (корпус короба)",
+                    workshopTerm = "Aluminiumprofil / Hohlkammerprofil",
+                    breakdown = "Aluminium + das Profil",
+                    exampleDe = "Das eloxierte Aluminiumprofil wird auf Gehrung gesägt und verschraubt.",
+                    exampleRu = "Анодированный алюминиевый профиль пилится под 45° и скручивается.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "lk_acrylglas",
+                    layerNumber = 5,
+                    xPercent = 0.65f,
+                    yPercent = 0.62f,
+                    germanWord = "Acrylglas",
+                    wordType = WordType.DAS,
+                    grammarForm = "Sg",
+                    russianTranslation = "Акриловое стекло (молочный рассеиватель)",
+                    workshopTerm = "Plexiglas Opal",
+                    breakdown = "Acryl + das Glas",
+                    exampleDe = "Das opale Acrylglas streut das Licht der LEDs sehr weich.",
+                    exampleRu = "Молочное акриловое стекло очень мягко рассеивает свет диодов.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.MATERIAL
+                ),
+                SchematicHotspot(
+                    id = "lk_folie",
+                    layerNumber = 6,
+                    xPercent = 0.76f,
+                    yPercent = 0.71f,
+                    germanWord = "Selbstklebefolie",
+                    wordType = WordType.DIE,
+                    grammarForm = "Pl: -n",
+                    russianTranslation = "Светорассеивающая самоклеящаяся плёнка",
+                    workshopTerm = "Transluzente Folie / Oracal 8500",
+                    breakdown = "selbst + kleben + die Folie",
+                    exampleDe = "Für Leuchtkästen verwenden wir lichtdurchlässige Selbstklebefolie.",
+                    exampleRu = "Для световых коробов мы используем транслюцентную самоклеящуюся плёнку.",
+                    processStage = ProcessStage.STAGE_5,
+                    termTag = TermTag.MATERIAL
+                )
+            )
+        ),
+
+        // 2. Объёмная буква с контражуром (der Profilbuchstabe)
+        SchematicData(
+            id = "profilbuchstaben",
+            titleRu = "Объёмная буква (контражур)",
+            titleDe = "der Profilbuchstabe",
+            shortChipRu = "Буква 3D",
+            subtitleRu = "5 слоёв буквы с контражурной подсветкой (Profil 3 / Halo-Lit)",
+            drawableRes = R.drawable.img_schematic_profilbuchstaben_1796722101810,
+            stage = ProcessStage.STAGE_4,
+            hotspots = listOf(
+                SchematicHotspot(
+                    id = "pb_abstandshalter",
+                    layerNumber = 1,
+                    xPercent = 0.26f,
+                    yPercent = 0.19f,
+                    germanWord = "Abstandshalter",
+                    wordType = WordType.DER,
+                    grammarForm = "Pl: -",
+                    russianTranslation = "Дистанционный держатель (шпилька)",
+                    workshopTerm = "Gewindebolzen / Distanzhülse",
+                    breakdown = "Abstand + der Halter",
+                    exampleDe = "Durch die Abstandshalter entsteht an der Fassade ein schöner Lichthof.",
+                    exampleRu = "Благодаря дистанционным держателям на фасаде образуется красивый ореол.",
+                    processStage = ProcessStage.STAGE_6,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "pb_acrylrueckwand",
+                    layerNumber = 2,
+                    xPercent = 0.40f,
+                    yPercent = 0.36f,
+                    germanWord = "Acrylglasrückwand",
+                    wordType = WordType.DIE,
+                    grammarForm = "Pl: -wände",
+                    russianTranslation = "Прозрачная акриловая задняя стенка",
+                    workshopTerm = "Makrolon / Plexiglas-Boden",
+                    breakdown = "Acrylglas + die Rückwand",
+                    exampleDe = "Die klare Acrylglasrückwand schützt die LEDs und lässt das Licht nach hinten durch.",
+                    exampleRu = "Прозрачная акриловая стенка защищает LED и пропускает свет назад.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "pb_led",
+                    layerNumber = 3,
+                    xPercent = 0.49f,
+                    yPercent = 0.45f,
+                    germanWord = "LED-Modul",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Светодиодная подсветка (контур)",
+                    workshopTerm = "LED-Streifen / Kontur-LED",
+                    breakdown = "LED + das Modul",
+                    exampleDe = "Die warmweißen LED-Module kleben wir sauber entlang der Kontur.",
+                    exampleRu = "Тёпло-белые LED-модули мы аккуратно приклеиваем по контуру.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "pb_zarge",
+                    layerNumber = 4,
+                    xPercent = 0.58f,
+                    yPercent = 0.52f,
+                    germanWord = "Zarge",
+                    wordType = WordType.DIE,
+                    grammarForm = "Pl: -n",
+                    russianTranslation = "Боковина (борт объёмной буквы)",
+                    workshopTerm = "Alu-Biegeband / Seitenband",
+                    breakdown = "die Zarge",
+                    exampleDe = "Die Zarge aus Aluminium wird auf der Biegemaschine exakt geformt.",
+                    exampleRu = "Алюминиевый борт точно гнётся на бортогибочном станке.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "pb_frontplatte",
+                    layerNumber = 5,
+                    xPercent = 0.71f,
+                    yPercent = 0.65f,
+                    germanWord = "Frontplatte",
+                    wordType = WordType.DIE,
+                    grammarForm = "Pl: -n",
+                    russianTranslation = "Лицевая крышка буквы (непрозрачная)",
+                    workshopTerm = "Deckel / Spiegel",
+                    breakdown = "Front + die Platte",
+                    exampleDe = "Bei Profil 3 ist die Frontplatte lichtundurchlässig und anthrazit lackiert.",
+                    exampleRu = "У букв Профиль 3 лицевая панель светонепроницаемая и окрашена в антрацит.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                )
+            )
+        ),
+
+        // 3. Двусторонний консоль-кронштейн (der Ausleger)
+        SchematicData(
+            id = "ausleger",
+            titleRu = "Консольная вывеска",
+            titleDe = "der Ausleger",
+            shortChipRu = "Консоль",
+            subtitleRu = "6 элементов настенного кронштейна (Nasenschild) с подсветкой",
+            drawableRes = R.drawable.img_schematic_ausleger_1796722103669,
+            stage = ProcessStage.STAGE_6,
+            hotspots = listOf(
+                SchematicHotspot(
+                    id = "au_flansch",
+                    layerNumber = 1,
+                    xPercent = 0.25f,
+                    yPercent = 0.26f,
+                    germanWord = "Wandflansch",
+                    wordType = WordType.DER,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Настенный фланец с анкерными шпильками",
+                    workshopTerm = "Fußplatte / Montageplatte",
+                    breakdown = "Wand + der Flansch",
+                    exampleDe = "Der verzinkte Wandflansch wird mit Verbundmörtel in der Fassade verankert.",
+                    exampleRu = "Оцинкованный фланец крепится к фасаду с помощью химического анкера.",
+                    processStage = ProcessStage.STAGE_6,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "au_arm",
+                    layerNumber = 2,
+                    xPercent = 0.36f,
+                    yPercent = 0.37f,
+                    germanWord = "Auslegerarm",
+                    wordType = WordType.DER,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Консольный кронштейн (выносная балка)",
+                    workshopTerm = "Vierkantrohr / Halterung",
+                    breakdown = "Ausleger + der Arm",
+                    exampleDe = "Das Stromkabel führen wir unsichtbar durch den Auslegerarm.",
+                    exampleRu = "Кабель питания мы скрыто протягиваем внутри консольной балки.",
+                    processStage = ProcessStage.STAGE_6,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "au_led",
+                    layerNumber = 3,
+                    xPercent = 0.48f,
+                    yPercent = 0.56f,
+                    germanWord = "LED-Modul",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Двусторонние LED-модули на сердечнике",
+                    workshopTerm = "Mittelsteg-LED",
+                    breakdown = "LED + das Modul",
+                    exampleDe = "Auf beiden Seiten der Mittelplatte sitzen helle LED-Module.",
+                    exampleRu = "С обеих сторон центральной пластины закреплены яркие LED-модули.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "au_netzteil",
+                    layerNumber = 4,
+                    xPercent = 0.57f,
+                    yPercent = 0.43f,
+                    germanWord = "Netzteil",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Встроенный влагозащищённый блок питания",
+                    workshopTerm = "Trafo IP67",
+                    breakdown = "Netz + das Teil",
+                    exampleDe = "Das kompakte Netzteil passt direkt in den schmalen Ausleger.",
+                    exampleRu = "Компактный блок питания помещается прямо внутрь тонкой консоли.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "au_profil",
+                    layerNumber = 5,
+                    xPercent = 0.57f,
+                    yPercent = 0.67f,
+                    germanWord = "Aluprofil",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Наружная алюминиевая рама корпуса",
+                    workshopTerm = "Aluminiumprofil / Klemmprofil",
+                    breakdown = "Aluminium + das Profil",
+                    exampleDe = "Zum Lampenwechsel öffnen wir seitlich das Aluminiumprofil.",
+                    exampleRu = "Для обслуживания мы открываем боковой алюминиевый профиль.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "au_acryl",
+                    layerNumber = 6,
+                    xPercent = 0.73f,
+                    yPercent = 0.65f,
+                    germanWord = "Acrylglas",
+                    wordType = WordType.DAS,
+                    grammarForm = "Sg",
+                    russianTranslation = "Лицевая акриловая панель",
+                    workshopTerm = "Plexiglas-Haube",
+                    breakdown = "Acryl + das Glas",
+                    exampleDe = "Die Scheibe aus Acrylglas wird sicher in die Nut geschoben.",
+                    exampleRu = "Панель из акрилового стекла надёжно вставляется в паз рамы.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.MATERIAL
+                )
+            )
+        ),
+
+        // 4. Рекламный пилон / стела (der Werbepylon)
+        SchematicData(
+            id = "pylon",
+            titleRu = "Рекламный пилон (стела)",
+            titleDe = "der Werbepylon",
+            shortChipRu = "Пилон",
+            subtitleRu = "6 узлов отдельно стоящего светового пилона от фундамента до облицовки",
+            drawableRes = R.drawable.img_schematic_pylon_1796722103203,
+            stage = ProcessStage.STAGE_6,
+            hotspots = listOf(
+                SchematicHotspot(
+                    id = "py_fundament",
+                    layerNumber = 1,
+                    xPercent = 0.29f,
+                    yPercent = 0.55f,
+                    germanWord = "Fundament",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Бетонный фундамент с закладной и анкерами",
+                    workshopTerm = "Betonsockel / Ankerkorb",
+                    breakdown = "das Fundament",
+                    exampleDe = "Vor der Montage muss das Beton-Fundament mindestens sieben Tage aushärten.",
+                    exampleRu = "Перед монтажом бетонный фундамент должен застывать минимум семь дней.",
+                    processStage = ProcessStage.STAGE_6,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "py_stahlgeruest",
+                    layerNumber = 2,
+                    xPercent = 0.42f,
+                    yPercent = 0.35f,
+                    germanWord = "Stahlgerüst",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Внутренний силовой стальной каркас",
+                    workshopTerm = "Unterkonstruktion (UK)",
+                    breakdown = "Stahl + das Gerüst",
+                    exampleDe = "Das feuerverzinkte Stahlgerüst hält auch starker Windlast stand.",
+                    exampleRu = "Горячеоцинкованный стальной каркас выдерживает сильную ветровую нагрузку.",
+                    processStage = ProcessStage.STAGE_6,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "py_led",
+                    layerNumber = 3,
+                    xPercent = 0.53f,
+                    yPercent = 0.38f,
+                    germanWord = "LED-Modul",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Вертикальные светодиодные линейки",
+                    workshopTerm = "LED-Traversen / Power-LED",
+                    breakdown = "LED + das Modul",
+                    exampleDe = "Die vertikalen LED-Module beleuchten beide Seiten des Werbepylons.",
+                    exampleRu = "Вертикальные LED-модули подсвечивают обе стороны рекламного пилона.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "py_netzteil",
+                    layerNumber = 4,
+                    xPercent = 0.53f,
+                    yPercent = 0.70f,
+                    germanWord = "Netzteil",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Блок питания в нижней сервисной зоне",
+                    workshopTerm = "Trafo / Vorschaltgerät",
+                    breakdown = "Netz + das Teil",
+                    exampleDe = "Im unteren Bereich sitzt das Netzteil trocken und leicht erreichbar.",
+                    exampleRu = "В нижней части блок питания расположен сухо и легкодоступно для сервиса.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "py_seitenprofil",
+                    layerNumber = 5,
+                    xPercent = 0.60f,
+                    yPercent = 0.52f,
+                    germanWord = "Seitenprofil",
+                    wordType = WordType.DAS,
+                    grammarForm = "Pl: -e",
+                    russianTranslation = "Скруглённый боковой алюминиевый профиль",
+                    workshopTerm = "Ellipsenprofil / Seitenblende",
+                    breakdown = "Seite + das Profil",
+                    exampleDe = "Das runde Seitenprofil verdeckt die Schrauben und schließt die Kante sauber ab.",
+                    exampleRu = "Скруглённый боковой профиль скрывает крепеж и аккуратно закрывает торец.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.PRODUCT
+                ),
+                SchematicHotspot(
+                    id = "py_dibond",
+                    layerNumber = 6,
+                    xPercent = 0.72f,
+                    yPercent = 0.56f,
+                    germanWord = "Alu-Verbundplatte",
+                    wordType = WordType.DIE,
+                    grammarForm = "Pl: -n",
+                    russianTranslation = "Выгнутая композитная облицовка с фрезеровкой",
+                    workshopTerm = "Dibond / Durchsteck-Optik",
+                    breakdown = "Alu + Verbund + die Platte",
+                    exampleDe = "Aus der dunklen Alu-Verbundplatte werden das Logo und die Linien ausgefräst.",
+                    exampleRu = "В тёмной композитной панели фрезеруются прорези под логотип и световые линии.",
+                    processStage = ProcessStage.STAGE_4,
+                    termTag = TermTag.MATERIAL
+                )
+            )
+        )
+    )
+}
