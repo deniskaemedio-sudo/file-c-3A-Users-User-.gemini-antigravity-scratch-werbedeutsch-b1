@@ -42,14 +42,14 @@ class PhotoStorageManager(private val context: Context) {
 
     suspend fun persistImageFromUri(sourceUri: Uri): String? = withContext(Dispatchers.IO) {
         runCatching {
-            val orientation = runCatching {
+            val orientation: Int = runCatching {
                 context.contentResolver.openInputStream(sourceUri)?.use { input ->
                     ExifInterface(input).getAttributeInt(
                         ExifInterface.TAG_ORIENTATION,
                         ExifInterface.ORIENTATION_NORMAL
                     )
                 }
-            }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+            }.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
 
             val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             context.contentResolver.openInputStream(sourceUri)?.use { input ->

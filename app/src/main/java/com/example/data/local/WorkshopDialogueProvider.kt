@@ -18,7 +18,7 @@ object WorkshopDialogueProvider {
 
     fun getBuiltInDialogue(word: WordEntity): WordMiniDialogue {
         val key = word.germanWord.trim().lowercase()
-        findCuratedDialogue(key)?.let { return it }
+        findCuratedDialogue(key, word)?.let { return it }
         return buildContextualDialogue(word)
     }
 
@@ -31,7 +31,7 @@ object WorkshopDialogueProvider {
         ProcessStage.STAGE_7 -> AiDialogScenario.ABNAHME
     }
 
-    private fun findCuratedDialogue(lowerWord: String): WordMiniDialogue? {
+    private fun findCuratedDialogue(lowerWord: String, word: WordEntity): WordMiniDialogue? {
         return when {
             lowerWord.contains("lasermessgerät") || lowerWord.contains("entfernungsmesser") -> WordMiniDialogue(
                 situationRu = "На замере фасада перед монтажом",
