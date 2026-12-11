@@ -11,6 +11,8 @@ import com.example.data.local.JsonImportSummary
 import com.example.data.local.MasterTipCache
 import com.example.data.local.PhotoStorageManager
 import com.example.data.local.ReminderSettings
+import com.example.data.local.StreakSnapshot
+import com.example.data.local.StreakStatus
 import com.example.data.local.TesterFeedbackCategory
 import com.example.data.local.TesterFeedbackEntry
 import com.example.data.local.TesterFeedbackStore
@@ -98,6 +100,14 @@ data class DashboardStats(
     val dailyStreakDays: Int = 0,
     val reviewedTodayCount: Int = 0,
     val dailyGoalWords: Int = 15,
+    val streakSnapshot: StreakSnapshot = StreakSnapshot(
+        currentStreak = 0,
+        previousBrokenStreak = 0,
+        lastStudyDay = -1L,
+        todayEpochDay = 0L,
+        status = StreakStatus.NO_STREAK,
+        comebackAlreadySent = false
+    ),
     val last7DaysActivity: List<DailyActivityPoint> = emptyList(),
     val stageStats: List<StageProgressItem> = emptyList()
 ) {
@@ -331,6 +341,12 @@ class WerbeViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = UserPrefsStore.DEFAULT_TTS_SPEECH_RATE
     )
 
+    val notificationPromptShown: StateFlow<Boolean> = prefsStore.notificationPromptShown.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = true
+    )
+
     val masterTipsMap: StateFlow<Map<Long, AiMasterTip>> = masterTipCache.tips
 
     private val _wordDialoguesMap = MutableStateFlow<Map<Long, WordMiniDialogue>>(emptyMap())
@@ -407,8 +423,9 @@ class WerbeViewModel(application: Application) : AndroidViewModel(application) {
     val dashboardStats: StateFlow<DashboardStats> = combine(
         allWords,
         bestSprintStreak,
-        dailyStudyProgress
-    ) { words, bestStreak, dailyProgress ->
+        dailyStudyProgress,
+        prefsStore.streakSnapshot
+    ) { words, bestStreak, dailyProgress, streakSnap ->
         val now = System.currentTimeMillis()
         val stages = ProcessStage.entries.sortedBy { it.stageNumber }.map { stage ->
             val inStage = words.filter { it.parsedStage == stage }
@@ -429,6 +446,7 @@ class WerbeViewModel(application: Application) : AndroidViewModel(application) {
             dailyStreakDays = dailyProgress.streakDays,
             reviewedTodayCount = dailyProgress.reviewedToday,
             dailyGoalWords = dailyProgress.dailyGoal,
+            streakSnapshot = streakSnap,
             last7DaysActivity = dailyProgress.last7Days,
             stageStats = stages
         )
@@ -458,10 +476,12 @@ class WerbeViewModel(application: Application) : AndroidViewModel(application) {
             repository.ensureSeeded()
         }
         viewModelScope.launch {
-            val reminder = prefsStore.reminderSettings.first()
-            if (reminder.enabled) {
+            val app = getApplication<Application>()
+            val hasPerm = StudyReminderManager.hasNotificationPermission(app)
+            val reminder = prefsStore.ensureDefaultReminderEnabledIfUnset(hasPerm)
+            if (reminder.enabled && hasPerm) {
                 StudyReminderManager.scheduleDailyReminder(
-                    context = getApplication(),
+                    context = app,
                     hour = reminder.hour,
                     minute = reminder.minute
                 )
@@ -652,6 +672,12 @@ class WerbeViewModel(application: Application) : AndroidViewModel(application) {
             } else {
                 StudyReminderManager.cancelDailyReminder(app)
             }
+        }
+    }
+
+    fun markNotificationPromptShown() {
+        viewModelScope.launch {
+            prefsStore.markNotificationPromptShown()
         }
     }
 

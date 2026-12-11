@@ -76,6 +76,8 @@ import com.example.R
 import com.example.data.model.CustomSectionSummary
 import com.example.data.model.ProcessStage
 import com.example.data.model.SessionLimit
+import com.example.ui.components.NoriMascotDashboardCard
+import com.example.ui.components.NoriStreakFlamePill
 import com.example.ui.components.Recessed3DTray
 import com.example.ui.components.Sculpted3DCard
 import com.example.ui.components.Tactile3DButton
@@ -124,6 +126,7 @@ fun DashboardScreen(
     onCustomSectionClick: (CustomSectionSummary) -> Unit,
     onOpenSettings: () -> Unit,
     onStageClick: (ProcessStage) -> Unit,
+    onOpenTrainingHub: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -140,6 +143,9 @@ fun DashboardScreen(
         ) {
             item {
                 DashboardStudioTopBar(
+                    streakDays = stats.dailyStreakDays,
+                    streakStatus = stats.streakSnapshot.status,
+                    onStreakClick = onOpenTrainingHub,
                     onOpenAnalytics = onOpenAnalytics,
                     onOpenSettings = onOpenSettings,
                     modifier = Modifier.padding(horizontal = 16.dp)
@@ -149,6 +155,16 @@ fun DashboardScreen(
             item {
                 DashboardQuickSearchBar(
                     onSearchSubmit = onQuickSearch,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+
+            item {
+                NoriMascotDashboardCard(
+                    streakSnapshot = stats.streakSnapshot,
+                    reviewedTodayCount = stats.reviewedTodayCount,
+                    dailyGoalWords = stats.dailyGoalWords,
+                    onStartTrainingClick = if (stats.dueTodayCount > 0) onStartReviewToday else onOpenTrainingHub,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
@@ -218,6 +234,9 @@ fun DashboardScreen(
 
 @Composable
 private fun DashboardStudioTopBar(
+    streakDays: Int,
+    streakStatus: com.example.data.local.StreakStatus,
+    onStreakClick: () -> Unit,
     onOpenAnalytics: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
@@ -288,6 +307,11 @@ private fun DashboardStudioTopBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            NoriStreakFlamePill(
+                streakDays = streakDays,
+                status = streakStatus,
+                onClick = onStreakClick
+            )
             Tactile3DIconButton(
                 onClick = onOpenAnalytics,
                 icon = Icons.Rounded.BarChart,

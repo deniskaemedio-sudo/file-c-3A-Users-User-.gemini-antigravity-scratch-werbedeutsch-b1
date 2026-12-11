@@ -220,21 +220,26 @@ class GeminiCloudService(
             val lower = m.id.lowercase()
             lower !in blockedLower &&
                 !UserPrefsStore.isLegacyGeminiModel(m.id) &&
-                UserPrefsStore.isVersionAtLeast(m.id, 3, 5)
+                UserPrefsStore.isVersionAtLeast(m.id, 2, 5)
         }
 
-        // First: exact priority default gemini-3.5-flash-lite if present & unblocked
+        // First: exact priority default gemini-2.5-flash-lite or gemini-2.5-flash if present & unblocked
         eligible.firstOrNull {
             it.id.equals(UserPrefsStore.FAST_LITE_GEMINI_MODEL_ID, ignoreCase = true)
         }?.let { return it.id }
 
-        // Next: first non-blocked 3.5+ Lite model (models are sorted version DESC)
-        eligible.firstOrNull { it.isLite }?.let { return it.id }
+        eligible.firstOrNull {
+            it.id.equals(UserPrefsStore.DEFAULT_GEMINI_MODEL_ID, ignoreCase = true)
+        }?.let { return it.id }
 
-        // Fallback to non-blocked default priority Lite / Flash 3.5+
+        // Next: first non-blocked 2.5+ Lite or Flash model
+        eligible.firstOrNull { it.isLite }?.let { return it.id }
+        eligible.firstOrNull { it.isFlash }?.let { return it.id }
+
+        // Fallback to non-blocked default priority model
         return UserPrefsStore.PRIORITY_MODEL_IDS
             .firstOrNull { it.lowercase() !in blockedLower }
-            ?: UserPrefsStore.FAST_LITE_GEMINI_MODEL_ID
+            ?: UserPrefsStore.DEFAULT_GEMINI_MODEL_ID
     }
 
     fun pickBestModel(
@@ -1420,13 +1425,13 @@ class GeminiCloudService(
         // 2. Fixed priority chain: gemini-3.5-flash-lite -> gemini-3.5-flash -> gemini-3.8-flash
         UserPrefsStore.PRIORITY_MODEL_IDS.forEach { addIfValid(it) }
 
-        // 3. Safety tail: any other discovered non-blocked 3.5+ Flash models sorted by version DESC
+        // 3. Safety tail: any other discovered non-blocked 2.5+ Flash models sorted by version DESC
         val cachedForKey = cachedModelsEntry
             ?.takeIf { it.keyHash == cleanKey.hashCode() }
             ?.models
             .orEmpty()
         cachedForKey
-            .filter { it.isFlash && UserPrefsStore.isVersionAtLeast(it.id, 3, 5) }
+            .filter { it.isFlash && UserPrefsStore.isVersionAtLeast(it.id, 2, 5) }
             .forEach { addIfValid(it.id) }
 
         return result
@@ -1872,9 +1877,10 @@ class GeminiCloudService(
                 emptyList()
             } else {
                 val preferredRecId = sorted.firstOrNull {
+                    it.id.equals(UserPrefsStore.DEFAULT_GEMINI_MODEL_ID, ignoreCase = true)
+                }?.id ?: sorted.firstOrNull {
                     it.id.equals(UserPrefsStore.FAST_LITE_GEMINI_MODEL_ID, ignoreCase = true)
-                }?.id ?: sorted.firstOrNull { it.isFlash && it.isLite }?.id
-                    ?: sorted.firstOrNull { it.isFlash }?.id
+                }?.id ?: sorted.firstOrNull { it.isFlash }?.id
                     ?: sorted.first().id
 
                 sorted.map { item ->

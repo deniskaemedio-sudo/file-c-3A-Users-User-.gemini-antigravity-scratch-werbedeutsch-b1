@@ -37,12 +37,33 @@ data class DailyStudyProgress(
 
 data class ReminderSettings(
     val enabled: Boolean = false,
-    val hour: Int = 19,
-    val minute: Int = 30
+    val hour: Int = DEFAULT_REMINDER_HOUR,
+    val minute: Int = DEFAULT_REMINDER_MINUTE
 ) {
     val formattedTime: String
         get() = "%02d:%02d".format(hour.coerceIn(0, 23), minute.coerceIn(0, 59))
+
+    companion object {
+        const val DEFAULT_REMINDER_HOUR = 19
+        const val DEFAULT_REMINDER_MINUTE = 0
+    }
 }
+
+enum class StreakStatus {
+    NO_STREAK,
+    ACTIVE_TODAY,
+    AT_RISK_TODAY,
+    BROKEN
+}
+
+data class StreakSnapshot(
+    val currentStreak: Int,
+    val previousBrokenStreak: Int,
+    val lastStudyDay: Long,
+    val todayEpochDay: Long,
+    val status: StreakStatus,
+    val comebackAlreadySent: Boolean
+)
 
 private val Context.werbePrefsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "werbedeutsch_prefs"
@@ -68,6 +89,13 @@ class UserPrefsStore(private val context: Context) {
     private val keyReminderEnabled = booleanPreferencesKey("study_reminder_enabled")
     private val keyReminderHour = intPreferencesKey("study_reminder_hour")
     private val keyReminderMinute = intPreferencesKey("study_reminder_minute")
+    private val keyNotificationPromptShown = booleanPreferencesKey("notification_prompt_shown_v1")
+    private val keyDailyNotifRotationIndex = intPreferencesKey("daily_notif_rotation_index")
+    private val keyRiskNotifRotationIndex = intPreferencesKey("risk_notif_rotation_index")
+    private val keyComebackNotifRotationIndex = intPreferencesKey("comeback_notif_rotation_index")
+    private val keyLastStreakRiskAlertDay = longPreferencesKey("last_streak_risk_alert_day")
+    private val keyComebackSentForLastStudyDay = longPreferencesKey("comeback_sent_for_last_study_day")
+    private val keyLastComebackCalendarDay = longPreferencesKey("last_comeback_calendar_day")
     private val keyTtsVoiceName = stringPreferencesKey("tts_voice_name")
     private val keyTtsSpeechRate = floatPreferencesKey("tts_speech_rate")
 
@@ -144,8 +172,42 @@ class UserPrefsStore(private val context: Context) {
     val reminderSettings: Flow<ReminderSettings> = context.werbePrefsDataStore.data.map { prefs ->
         ReminderSettings(
             enabled = prefs[keyReminderEnabled] ?: false,
-            hour = (prefs[keyReminderHour] ?: 19).coerceIn(0, 23),
-            minute = (prefs[keyReminderMinute] ?: 30).coerceIn(0, 59)
+            hour = (prefs[keyReminderHour] ?: ReminderSettings.DEFAULT_REMINDER_HOUR).coerceIn(0, 23),
+            minute = (prefs[keyReminderMinute] ?: ReminderSettings.DEFAULT_REMINDER_MINUTE).coerceIn(0, 59)
+        )
+    }
+
+    val notificationPromptShown: Flow<Boolean> = context.werbePrefsDataStore.data.map { prefs ->
+        prefs[keyNotificationPromptShown] ?: false
+    }
+
+    val streakSnapshot: Flow<StreakSnapshot> = context.werbePrefsDataStore.data.map { prefs ->
+        buildStreakSnapshot(prefs)
+    }
+
+    private fun buildStreakSnapshot(prefs: Preferences): StreakSnapshot {
+        val today = currentLocalDay()
+        val lastDay = prefs[keyLastStudyDay] ?: -1L
+        val storedStreak = prefs[keyDailyStreakDays] ?: 0
+        val comebackForDay = prefs[keyComebackSentForLastStudyDay] ?: -2L
+        val status = when {
+            lastDay < 0L || storedStreak <= 0 -> StreakStatus.NO_STREAK
+            lastDay >= today -> StreakStatus.ACTIVE_TODAY
+            lastDay == today - 1L -> StreakStatus.AT_RISK_TODAY
+            else -> StreakStatus.BROKEN
+        }
+        val effectiveStreak = when (status) {
+            StreakStatus.ACTIVE_TODAY, StreakStatus.AT_RISK_TODAY -> storedStreak
+            StreakStatus.NO_STREAK, StreakStatus.BROKEN -> 0
+        }
+        val brokenStreak = if (status == StreakStatus.BROKEN) storedStreak else 0
+        return StreakSnapshot(
+            currentStreak = effectiveStreak,
+            previousBrokenStreak = brokenStreak,
+            lastStudyDay = lastDay,
+            todayEpochDay = today,
+            status = status,
+            comebackAlreadySent = lastDay >= 0L && comebackForDay == lastDay
         )
     }
 
@@ -262,6 +324,100 @@ class UserPrefsStore(private val context: Context) {
         }
     }
 
+    suspend fun markNotificationPromptShown() {
+        context.werbePrefsDataStore.edit { prefs ->
+            prefs[keyNotificationPromptShown] = true
+        }
+    }
+
+    suspend fun ensureDefaultReminderEnabledIfUnset(hasPermission: Boolean): ReminderSettings {
+        var resolved = ReminderSettings()
+        context.werbePrefsDataStore.edit { prefs ->
+            if (prefs[keyReminderEnabled] == null && hasPermission) {
+                prefs[keyReminderEnabled] = true
+                if (prefs[keyReminderHour] == null) {
+                    prefs[keyReminderHour] = ReminderSettings.DEFAULT_REMINDER_HOUR
+                }
+                if (prefs[keyReminderMinute] == null) {
+                    prefs[keyReminderMinute] = ReminderSettings.DEFAULT_REMINDER_MINUTE
+                }
+            }
+            resolved = ReminderSettings(
+                enabled = prefs[keyReminderEnabled] ?: false,
+                hour = (prefs[keyReminderHour] ?: ReminderSettings.DEFAULT_REMINDER_HOUR).coerceIn(0, 23),
+                minute = (prefs[keyReminderMinute] ?: ReminderSettings.DEFAULT_REMINDER_MINUTE).coerceIn(0, 59)
+            )
+        }
+        return resolved
+    }
+
+    suspend fun getStreakSnapshotOnce(): StreakSnapshot = streakSnapshot.first()
+
+    suspend fun nextDailyNotificationIndex(poolSize: Int): Int {
+        if (poolSize <= 1) return 0
+        var nextIdx = 0
+        context.werbePrefsDataStore.edit { prefs ->
+            val prev = prefs[keyDailyNotifRotationIndex] ?: -1
+            nextIdx = (prev + 1).mod(poolSize)
+            prefs[keyDailyNotifRotationIndex] = nextIdx
+        }
+        return nextIdx
+    }
+
+    suspend fun nextRiskNotificationIndex(poolSize: Int): Int {
+        if (poolSize <= 1) return 0
+        var nextIdx = 0
+        context.werbePrefsDataStore.edit { prefs ->
+            val prev = prefs[keyRiskNotifRotationIndex] ?: -1
+            nextIdx = (prev + 1).mod(poolSize)
+            prefs[keyRiskNotifRotationIndex] = nextIdx
+        }
+        return nextIdx
+    }
+
+    suspend fun nextComebackNotificationIndex(poolSize: Int): Int {
+        if (poolSize <= 1) return 0
+        var nextIdx = 0
+        context.werbePrefsDataStore.edit { prefs ->
+            val prev = prefs[keyComebackNotifRotationIndex] ?: -1
+            nextIdx = (prev + 1).mod(poolSize)
+            prefs[keyComebackNotifRotationIndex] = nextIdx
+        }
+        return nextIdx
+    }
+
+    suspend fun tryClaimStreakRiskAlertForToday(todayEpochDay: Long): Boolean {
+        var claimed = false
+        context.werbePrefsDataStore.edit { prefs ->
+            val lastAlertDay = prefs[keyLastStreakRiskAlertDay] ?: -1L
+            if (lastAlertDay != todayEpochDay) {
+                prefs[keyLastStreakRiskAlertDay] = todayEpochDay
+                claimed = true
+            }
+        }
+        return claimed
+    }
+
+    suspend fun tryClaimComebackAlertForBrokenStreak(lastStudyDay: Long, todayEpochDay: Long): Boolean {
+        if (lastStudyDay < 0L) return false
+        var claimed = false
+        context.werbePrefsDataStore.edit { prefs ->
+            val alreadyFor = prefs[keyComebackSentForLastStudyDay] ?: -2L
+            if (alreadyFor != lastStudyDay) {
+                prefs[keyComebackSentForLastStudyDay] = lastStudyDay
+                prefs[keyLastComebackCalendarDay] = todayEpochDay
+                claimed = true
+            }
+        }
+        return claimed
+    }
+
+    suspend fun wasComebackSentToday(todayEpochDay: Long): Boolean {
+        return context.werbePrefsDataStore.data.map { prefs ->
+            (prefs[keyLastComebackCalendarDay] ?: -1L) == todayEpochDay
+        }.first()
+    }
+
     suspend fun setFlashcardGermanFirst(germanFirst: Boolean) {
         context.werbePrefsDataStore.edit { prefs ->
             prefs[keyFlashcardGermanFirst] = germanFirst
@@ -349,22 +505,23 @@ class UserPrefsStore(private val context: Context) {
     companion object {
         const val DEFAULT_DAILY_GOAL_WORDS = 15
         const val DEFAULT_TTS_SPEECH_RATE = 0.94f
-        const val FAST_LITE_GEMINI_MODEL_ID = "gemini-3.5-flash-lite"
-        const val STANDARD_FLASH_GEMINI_MODEL_ID = "gemini-3.5-flash"
-        const val LATEST_FLASH_GEMINI_MODEL_ID = "gemini-3.8-flash"
-        const val DEFAULT_GEMINI_MODEL_ID = FAST_LITE_GEMINI_MODEL_ID
+        const val DEFAULT_GEMINI_MODEL_ID = "gemini-2.5-flash"
+        const val PRO_GEMINI_MODEL_ID = "gemini-2.5-pro"
+        const val FAST_LITE_GEMINI_MODEL_ID = "gemini-2.5-flash-lite"
+        const val STANDARD_FLASH_GEMINI_MODEL_ID = DEFAULT_GEMINI_MODEL_ID
+        const val LATEST_FLASH_GEMINI_MODEL_ID = PRO_GEMINI_MODEL_ID
 
         val PRIORITY_MODEL_IDS: List<String> = listOf(
+            DEFAULT_GEMINI_MODEL_ID,
             FAST_LITE_GEMINI_MODEL_ID,
-            STANDARD_FLASH_GEMINI_MODEL_ID,
-            LATEST_FLASH_GEMINI_MODEL_ID
+            PRO_GEMINI_MODEL_ID
         )
 
         private val GEMINI_VERSION_REGEX = Regex("""^gemini-(\d+)(?:\.(\d+))?(?:$|-|\.)""")
 
         /**
          * Parses the numeric (major, minor) version of a Gemini model ID (e.g.
-         * "gemini-3.8-flash" -> (3, 8), "gemini-3.5-flash-lite" -> (3, 5)).
+         * "gemini-2.5-flash" -> (2, 5), "gemini-2.5-pro" -> (2, 5), "gemini-3.8-flash" -> (3, 8)).
          */
         fun extractGeminiVersion(modelId: String): Pair<Int, Int>? {
             val lower = modelId.trim().removePrefix("models/").lowercase()
@@ -375,8 +532,8 @@ class UserPrefsStore(private val context: Context) {
         }
 
         /**
-         * Returns true for any legacy Gemini 1.0 / 1.5 / 2.0 / 2.5 model or unversioned
-         * legacy alias (e.g. gemini-pro, gemini-flash-latest) that can loop back to sunset models.
+         * Returns true for retired Gemini 1.0 / 1.5 / 2.0 models or unversioned legacy aliases
+         * (e.g. gemini-pro). Accepts Gemini 2.5+ (including gemini-2.5-flash and gemini-2.5-pro) and 3.x+.
          */
         fun isLegacyGeminiModel(modelId: String): Boolean {
             val lower = modelId.trim().removePrefix("models/").lowercase()
@@ -384,7 +541,7 @@ class UserPrefsStore(private val context: Context) {
             if (!lower.startsWith("gemini-")) return false
             val version = extractGeminiVersion(lower)
             if (version != null) {
-                return version.first < 3
+                return version.first < 2 || (version.first == 2 && version.second < 5)
             }
             // Unversioned aliases like gemini-pro, gemini-flash-latest, gemini-flash-lite-latest
             return true

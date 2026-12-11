@@ -1,6 +1,10 @@
 package com.example.ui
 
+import android.Manifest
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,8 +58,10 @@ import com.example.data.local.WorkshopDialogueProvider
 import com.example.data.model.ProcessStage
 import com.example.data.model.ThemeMode
 import com.example.data.model.WordEntity
+import com.example.notifications.StudyReminderManager
 import com.example.ui.components.Floating3DDock
 import com.example.ui.components.FloatingDockItem
+import com.example.ui.components.NoriNotificationRationaleDialog
 import com.example.ui.components.StudioCanvasBackground
 import com.example.ui.screens.AddCardScreen
 import com.example.ui.screens.AiDialogScreen
@@ -158,6 +165,7 @@ private sealed interface OverlayRoute {
 
 @Composable
 fun WerbeDeutschApp(
+    openTrainerTrigger: Int = 0,
     viewModel: WerbeViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -206,17 +214,50 @@ fun WerbeDeutschApp(
     val ttsVoiceName by viewModel.ttsVoiceName.collectAsStateWithLifecycle()
     val ttsSpeechRate by viewModel.ttsSpeechRate.collectAsStateWithLifecycle()
     val reminderSettings by viewModel.reminderSettings.collectAsStateWithLifecycle()
+    val notificationPromptShown by viewModel.notificationPromptShown.collectAsStateWithLifecycle()
     val masterTipsMap by viewModel.masterTipsMap.collectAsStateWithLifecycle()
     val wordDialoguesMap by viewModel.wordDialoguesMap.collectAsStateWithLifecycle()
 
     val allWordsMap = remember(allWords) { allWords.associateBy { it.id } }
 
-    var activeTab by remember { mutableStateOf(MainTab.DASHBOARD) }
+    var activeTab by rememberSaveable { mutableStateOf(MainTab.DASHBOARD) }
     var overlayRoute by remember { mutableStateOf<OverlayRoute>(OverlayRoute.None) }
+    var showStartupNotifRationale by remember { mutableStateOf(false) }
+
+    LaunchedEffect(openTrainerTrigger) {
+        if (openTrainerTrigger > 0) {
+            overlayRoute = OverlayRoute.None
+            activeTab = MainTab.TRAINING
+        }
+    }
+
+    LaunchedEffect(notificationPromptShown) {
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !notificationPromptShown &&
+            !StudyReminderManager.isRuntimeNotificationPermissionGranted(context)
+        ) {
+            showStartupNotifRationale = true
+        }
+    }
 
     fun showMessage(msg: String) {
         scope.launch {
             snackbarHostState.showSnackbar(msg)
+        }
+    }
+
+    val startupNotifPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        viewModel.markNotificationPromptShown()
+        if (granted) {
+            viewModel.updateReminderSettings(
+                enabled = true,
+                hour = reminderSettings.hour,
+                minute = reminderSettings.minute
+            )
+            showMessage("Нори напомнит о немецком в ${reminderSettings.formattedTime}!")
         }
     }
 
@@ -1032,6 +1073,9 @@ fun WerbeDeutschApp(
                                                     viewModel.resetDictionaryFilters()
                                                     viewModel.updateSearchQuery(query)
                                                     activeTab = MainTab.DICTIONARY
+                                                },
+                                                onOpenTrainingHub = {
+                                                    activeTab = MainTab.TRAINING
                                                 }
                                             )
                                         }
@@ -1240,6 +1284,20 @@ fun WerbeDeutschApp(
                     .align(Alignment.BottomCenter)
                     .padding(bottom = if (overlayRoute == OverlayRoute.None) 104.dp else 16.dp)
             )
+
+            if (showStartupNotifRationale && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                NoriNotificationRationaleDialog(
+                    onConfirmAllow = {
+                        showStartupNotifRationale = false
+                        viewModel.markNotificationPromptShown()
+                        startupNotifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                    onDismissLater = {
+                        showStartupNotifRationale = false
+                        viewModel.markNotificationPromptShown()
+                    }
+                )
+            }
         }
     }
 }

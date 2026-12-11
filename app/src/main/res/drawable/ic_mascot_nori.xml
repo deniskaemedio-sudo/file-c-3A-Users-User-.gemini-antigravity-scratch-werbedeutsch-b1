@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <!-- Warm badge backdrop -->
+    <path
+        android:fillColor="#FFF3E0"
+        android:pathData="M48,6A42,42 0 1,1 47.99,6Z" />
+
+    <!-- Left pointed orange cat ear -->
+    <path
+        android:fillColor="#F97316"
+        android:pathData="M18,44 L22,14 L43,27 Z" />
+    <path
+        android:fillColor="#FDBA74"
+        android:pathData="M23,39 L25.5,20 L38.5,28.5 Z" />
+
+    <!-- Right pointed orange cat ear -->
+    <path
+        android:fillColor="#F97316"
+        android:pathData="M78,44 L74,14 L53,27 Z" />
+    <path
+        android:fillColor="#FDBA74"
+        android:pathData="M73,39 L70.5,20 L57.5,28.5 Z" />
+
+    <!-- Clever orange cat head -->
+    <path
+        android:fillColor="#FB923C"
+        android:pathData="M20,52 C20,33 32,24 48,24 C64,24 76,33 76,52 C76,70 64,79 48,79 C32,79 20,70 20,52 Z" />
+
+    <!-- Ginger tabby forehead stripes -->
+    <path
+        android:fillColor="#C2410C"
+        android:pathData="M46.5,25.5 h3 v9 h-3 z" />
+    <path
+        android:fillColor="#C2410C"
+        android:pathData="M39.5,27 L42.3,26.5 L43.5,33.5 L40.8,34 Z" />
+    <path
+        android:fillColor="#C2410C"
+        android:pathData="M56.5,27 L53.7,26.5 L52.5,33.5 L55.2,34 Z" />
+
+    <!-- Soft cream muzzle & cheeks -->
+    <path
+        android:fillColor="#FFF7ED"
+        android:pathData="M33,61 C33,54 39,51 48,51 C57,51 63,54 63,61 C63,68 57,73 48,73 C39,73 33,68 33,61 Z" />
+
+    <!-- Bright emerald eyes -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M36,47A4.5,4.5 0 1,1 35.99,47Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34.5,45.2A1.5,1.5 0 1,1 34.49,45.2Z" />
+
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M60,47A4.5,4.5 0 1,1 59.99,47Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M58.5,45.2A1.5,1.5 0 1,1 58.49,45.2Z" />
+
+    <!-- Clever round workshop glasses -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#334155"
+        android:strokeWidth="2.6"
+        android:pathData="M36,39.2A8.3,8.3 0 1,1 35.99,39.2Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#334155"
+        android:strokeWidth="2.6"
+        android:pathData="M60,39.2A8.3,8.3 0 1,1 59.99,39.2Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#334155"
+        android:strokeWidth="2.6"
+        android:pathData="M44.3,47.5 Q48,45 51.7,47.5" />
+
+    <!-- Cute pink triangle nose -->
+    <path
+        android:fillColor="#F43F5E"
+        android:pathData="M44.5,56.5 L51.5,56.5 L48,60.8 Z" />
+
+    <!-- Friendly cat smile -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#7C2D12"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M48,60.8 L48,63.5 M41.5,63.5 Q44.8,67.5 48,63.5 Q51.2,67.5 54.5,63.5" />
+
+    <!-- Whiskers -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#9A3412"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M15,57 L29,59 M14,63 L29,63 M81,57 L67,59 M82,63 L67,63" />
+</vector>

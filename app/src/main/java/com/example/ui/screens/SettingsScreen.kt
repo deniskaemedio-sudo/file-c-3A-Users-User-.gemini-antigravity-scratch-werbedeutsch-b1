@@ -53,6 +53,7 @@ import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.RateReview
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.Visibility
@@ -61,6 +62,7 @@ import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,6 +72,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -111,6 +115,9 @@ import com.example.data.model.WordType
 import com.example.notifications.StudyReminderManager
 import com.example.ui.components.AiErrorBanner
 import com.example.ui.components.ArticleBadge
+import com.example.ui.components.NoriMascotAvatar
+import com.example.ui.components.NoriNotificationRationaleDialog
+import com.example.ui.components.NoriOrange
 import com.example.ui.components.Recessed3DSegmentedControl
 import com.example.ui.components.Recessed3DTray
 import com.example.ui.components.Sculpted3DCard
@@ -136,11 +143,12 @@ private data class GeminiModelPreset(
 )
 
 private val GEMINI_MODEL_PRESETS = listOf(
-    GeminiModelPreset(UserPrefsStore.FAST_LITE_GEMINI_MODEL_ID, "быстрая · приоритет"),
-    GeminiModelPreset(UserPrefsStore.STANDARD_FLASH_GEMINI_MODEL_ID, "баланс · стабильная"),
-    GeminiModelPreset(UserPrefsStore.LATEST_FLASH_GEMINI_MODEL_ID, "новая · точная")
+    GeminiModelPreset(UserPrefsStore.DEFAULT_GEMINI_MODEL_ID, "по умолчанию · быстрая"),
+    GeminiModelPreset(UserPrefsStore.PRO_GEMINI_MODEL_ID, "умная · глубокий разбор"),
+    GeminiModelPreset(UserPrefsStore.FAST_LITE_GEMINI_MODEL_ID, "лёгкая · экономит лимит")
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     currentThemeMode: ThemeMode,
@@ -260,6 +268,8 @@ fun SettingsScreen(
     }
 
     var pendingTestNotificationAfterGrant by remember { mutableStateOf(false) }
+    var showNotifRationaleDialog by remember { mutableStateOf(false) }
+    var showTimePickerDialog by remember { mutableStateOf(false) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -268,17 +278,19 @@ fun SettingsScreen(
         pendingTestNotificationAfterGrant = false
         if (granted) {
             if (wasTestRequest) {
-                val ok = StudyReminderManager.showReminderNotification(context)
-                onShowMessage(
-                    if (ok) "Тестовое уведомление отправлено!"
-                    else "Не удалось показать уведомление"
-                )
+                scope.launch {
+                    val ok = StudyReminderManager.sendRotatedDailyNotification(context)
+                    onShowMessage(
+                        if (ok) "Нори отправил тестовое уведомление!"
+                        else "Не удалось показать уведомление"
+                    )
+                }
             } else {
                 onUpdateReminderSettings(true, reminderSettings.hour, reminderSettings.minute)
-                onShowMessage("Ежедневное напоминание включено на ${reminderSettings.formattedTime}")
+                onShowMessage("Ежедневное напоминание Нори включено на ${reminderSettings.formattedTime}")
             }
         } else {
-            onShowMessage("Разрешите уведомления в настройках Android, чтобы получать напоминания")
+            onShowMessage("Разрешите уведомления в настройках Android, чтобы Нори мог напоминать о занятиях")
         }
     }
 
@@ -748,8 +760,12 @@ fun SettingsScreen(
                             if (filteredLive.isNotEmpty()) {
                                 filteredLive.map { m ->
                                     val badge = when {
+                                        m.id.equals(UserPrefsStore.DEFAULT_GEMINI_MODEL_ID, ignoreCase = true) ->
+                                            "по умолчанию · рекомендуемая"
+                                        m.id.equals(UserPrefsStore.PRO_GEMINI_MODEL_ID, ignoreCase = true) ->
+                                            "умная · глубокий разбор"
                                         m.id.equals(UserPrefsStore.FAST_LITE_GEMINI_MODEL_ID, ignoreCase = true) ->
-                                            "быстрая · приоритет"
+                                            "лёгкая · экономит лимит"
                                         m.isRecommended -> "рекомендуемая · ваш ключ"
                                         m.isFlash && m.isLite -> "быстрая · экономит лимит"
                                         m.isFlash -> "быстрая · универсальная"
@@ -1239,9 +1255,10 @@ fun SettingsScreen(
                         listOf(
                             8 to 0,
                             12 to 30,
-                            18 to 30,
-                            19 to 30,
-                            21 to 0
+                            18 to 0,
+                            19 to 0,
+                            20 to 30,
+                            21 to 30
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1249,21 +1266,16 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Tactile3DIconBadge(
-                                icon = Icons.Rounded.NotificationsActive,
-                                containerColor = StudioGold,
-                                size = 38.dp,
-                                iconSize = 20.dp
-                            )
+                            NoriMascotAvatar(size = 44.dp)
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Цель дня и напоминания",
+                                    text = "Напоминания кота Нори и цель дня",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "Дневная цель слов и мягкое напоминание о тренировке",
+                                    text = "Ежедневное напоминание, защита серии в 20:00 и мягкий возврат",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1320,11 +1332,15 @@ fun SettingsScreen(
                                         if (wantEnabled) {
                                             if (StudyReminderManager.hasNotificationPermission(context)) {
                                                 onUpdateReminderSettings(true, reminderSettings.hour, reminderSettings.minute)
-                                                onShowMessage("Напоминание включено на ${reminderSettings.formattedTime}")
-                                            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                                onShowMessage("Напоминание Нори включено на ${reminderSettings.formattedTime}")
+                                            } else if (
+                                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                                !StudyReminderManager.isRuntimeNotificationPermissionGranted(context)
+                                            ) {
+                                                pendingTestNotificationAfterGrant = false
+                                                showNotifRationaleDialog = true
                                             } else {
-                                                onUpdateReminderSettings(true, reminderSettings.hour, reminderSettings.minute)
+                                                onShowMessage("Разрешите уведомления для приложения в системных настройках Android")
                                             }
                                         } else {
                                             onUpdateReminderSettings(false, reminderSettings.hour, reminderSettings.minute)
@@ -1336,13 +1352,27 @@ fun SettingsScreen(
                             }
                         }
 
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                text = "Время напоминания",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Время ежедневного напоминания: ${reminderSettings.formattedTime}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Tactile3DChip(
+                                    label = "Выбрать время",
+                                    selected = false,
+                                    accentColor = NoriOrange,
+                                    leadingIcon = Icons.Rounded.Schedule,
+                                    onClick = { showTimePickerDialog = true },
+                                    modifier = Modifier.testTag("settings_open_time_picker_button")
+                                )
+                            }
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(timePresets, key = { "${it.first}_${it.second}" }) { (h, m) ->
                                     val label = "%02d:%02d".format(h, m)
@@ -1350,7 +1380,7 @@ fun SettingsScreen(
                                     Tactile3DChip(
                                         label = label,
                                         selected = isSelected,
-                                        accentColor = StudioGold,
+                                        accentColor = NoriOrange,
                                         onClick = {
                                             onUpdateReminderSettings(reminderSettings.enabled, h, m)
                                             if (reminderSettings.enabled) {
@@ -1366,14 +1396,19 @@ fun SettingsScreen(
                         Tactile3DButton(
                             onClick = {
                                 if (StudyReminderManager.hasNotificationPermission(context)) {
-                                    val ok = StudyReminderManager.showReminderNotification(context)
-                                    onShowMessage(
-                                        if (ok) "Тестовое уведомление отправлено!"
-                                        else "Не удалось показать уведомление"
-                                    )
-                                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    scope.launch {
+                                        val ok = StudyReminderManager.sendRotatedDailyNotification(context)
+                                        onShowMessage(
+                                            if (ok) "Нори отправил тестовое уведомление!"
+                                            else "Не удалось показать уведомление"
+                                        )
+                                    }
+                                } else if (
+                                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    !StudyReminderManager.isRuntimeNotificationPermissionGranted(context)
+                                ) {
                                     pendingTestNotificationAfterGrant = true
-                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    showNotifRationaleDialog = true
                                 } else {
                                     onShowMessage("Уведомления отключены в системных настройках Android")
                                 }
@@ -1389,12 +1424,12 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = Icons.Rounded.NotificationsActive,
                                 contentDescription = null,
-                                tint = StudioGold,
+                                tint = NoriOrange,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Проверить уведомление сейчас",
+                                text = "Отправить тестовое уведомление",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -1725,6 +1760,85 @@ fun SettingsScreen(
             onImport = { rawText ->
                 showPasteJsonDialog = false
                 onImportJsonText(rawText, updateExistingOnImport)
+            }
+        )
+    }
+
+    if (showNotifRationaleDialog && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        NoriNotificationRationaleDialog(
+            onConfirmAllow = {
+                showNotifRationaleDialog = false
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            },
+            onDismissLater = {
+                showNotifRationaleDialog = false
+                pendingTestNotificationAfterGrant = false
+            }
+        )
+    }
+
+    if (showTimePickerDialog) {
+        val pickerState = rememberTimePickerState(
+            initialHour = reminderSettings.hour,
+            initialMinute = reminderSettings.minute,
+            is24Hour = true
+        )
+        AlertDialog(
+            onDismissRequest = { showTimePickerDialog = false },
+            title = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    NoriMascotAvatar(size = 36.dp)
+                    Text(
+                        text = "Время напоминания Нори",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+            },
+            text = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    contentAlignment = Alignment.Center
+                ) {
+                    TimePicker(state = pickerState)
+                }
+            },
+            confirmButton = {
+                Tactile3DButton(
+                    onClick = {
+                        val chosenHour = pickerState.hour
+                        val chosenMinute = pickerState.minute
+                        showTimePickerDialog = false
+                        onUpdateReminderSettings(reminderSettings.enabled, chosenHour, chosenMinute)
+                        val formatted = "%02d:%02d".format(chosenHour, chosenMinute)
+                        onShowMessage("Время напоминания установлено на $formatted")
+                    },
+                    containerColor = NoriOrange,
+                    contentColor = Color.White,
+                    cornerRadius = 12.dp,
+                    lipDepth = 3.dp,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 9.dp),
+                    modifier = Modifier.testTag("settings_confirm_time_picker_button")
+                ) {
+                    Text(
+                        text = "Сохранить",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showTimePickerDialog = false },
+                    modifier = Modifier.testTag("settings_cancel_time_picker_button")
+                ) {
+                    Text(text = stringResource(R.string.action_cancel))
+                }
             }
         )
     }
