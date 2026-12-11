@@ -50,7 +50,7 @@ object NoriNotificationCatalog {
             body = "Быстрый повтор укрепит артикли der, die, das. Fang jetzt an!"
         ),
         NoriNotificationTemplate(
-            title = "Мяу! Время прокачать Deutsch 🧡",
+            title = "Мяу от Нори! Время прокачать Deutsch 🧡",
             body = "Даже 5 слов сегодня — уже отличный вклад. Übung macht den Meister!"
         ),
         NoriNotificationTemplate(
